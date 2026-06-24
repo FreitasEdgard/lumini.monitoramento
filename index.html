@@ -17,6 +17,8 @@
       --primary-dark: #0e4f64;
       --accent: #c2452d;
       --ok: #1f8a5b;
+      --warning: #b7791f;
+      --danger: #c2452d;
       --shadow: 0 18px 40px rgba(23, 32, 42, 0.1);
       font-family: "Segoe UI", Roboto, Arial, sans-serif;
     }
@@ -32,31 +34,83 @@
       color: var(--text);
     }
 
-    a {
-      color: inherit;
+    a,
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
     }
 
     .app {
       display: grid;
-      grid-template-columns: 340px minmax(0, 1fr);
+      grid-template-columns: 72px minmax(0, 1fr);
       min-height: 100vh;
     }
 
     .sidebar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
       display: flex;
       flex-direction: column;
-      gap: 22px;
-      padding: 28px;
+      gap: 16px;
+      height: 100vh;
+      padding: 20px 14px;
+      overflow: hidden;
       background: var(--panel);
       border-right: 1px solid var(--line);
+      transition: width 180ms ease, padding 180ms ease, box-shadow 180ms ease;
+      width: 72px;
+    }
+
+    body.menu-open .sidebar {
+      width: 340px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+    }
+
+    .menu-toggle {
+      display: inline-grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      color: var(--primary-dark);
+    }
+
+    .menu-toggle span,
+    .menu-toggle::before,
+    .menu-toggle::after {
+      content: "";
+      display: block;
+      width: 16px;
+      height: 2px;
+      border-radius: 99px;
+      background: currentColor;
+    }
+
+    .menu-toggle span {
+      margin: 4px 0;
     }
 
     .brand {
-      display: flex;
-      flex-direction: column;
+      display: grid;
       gap: 8px;
-      padding-bottom: 58px;
+      padding-bottom: 22px;
       border-bottom: 1px solid var(--line);
+    }
+
+    .brand h1,
+    .brand p,
+    .menu-title,
+    .env-name,
+    .env-meta {
+      transition: opacity 160ms ease;
     }
 
     .brand h1 {
@@ -64,6 +118,7 @@
       font-size: 1.65rem;
       font-weight: 720;
       letter-spacing: 0;
+      white-space: nowrap;
     }
 
     .brand p {
@@ -72,14 +127,46 @@
       line-height: 1.45;
     }
 
+    body:not(.menu-open) .brand h1,
+    body:not(.menu-open) .brand p,
+    body:not(.menu-open) .menu-title,
+    body:not(.menu-open) .env-name,
+    body:not(.menu-open) .env-meta {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    body:not(.menu-open) .brand,
+    body:not(.menu-open) .menu-title {
+      display: none;
+    }
+
     .nav-list {
       display: grid;
-      gap: 34px;
+      gap: 20px;
+      overflow-y: auto;
+      padding-bottom: 12px;
+    }
+
+    body:not(.menu-open) .nav-list {
+      gap: 8px;
+      justify-items: center;
+      overflow: hidden;
+      padding-bottom: 0;
     }
 
     .menu-section {
       display: grid;
-      gap: 18px;
+      gap: 12px;
+    }
+
+    body:not(.menu-open) .menu-section {
+      gap: 8px;
+      justify-items: center;
     }
 
     .menu-title {
@@ -89,21 +176,44 @@
       font-weight: 800;
       letter-spacing: 0.08em;
       text-transform: uppercase;
+      white-space: nowrap;
     }
 
     .env-button {
       display: flex;
       align-items: center;
+      gap: 12px;
       width: 100%;
-      min-height: 58px;
-      padding: 14px;
+      min-height: 54px;
+      padding: 12px;
       border: 1px solid var(--line);
       border-radius: 8px;
       background: var(--panel);
       color: var(--text);
       text-align: left;
-      cursor: pointer;
-      transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+      transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease, background 160ms ease;
+    }
+
+    body:not(.menu-open) .env-button {
+      justify-content: center;
+      width: 40px;
+      min-height: 40px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+    }
+
+    body:not(.menu-open) .env-button:hover,
+    body:not(.menu-open) .env-button:focus-visible {
+      border-color: transparent;
+      box-shadow: none;
+      transform: none;
+    }
+
+    body:not(.menu-open) .env-button.active {
+      border-color: transparent;
+      background: transparent;
+      box-shadow: none;
     }
 
     .env-button:hover,
@@ -120,18 +230,61 @@
       box-shadow: inset 4px 0 0 var(--primary);
     }
 
+    .env-icon {
+      display: inline-grid;
+      place-items: center;
+      flex: 0 0 30px;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--panel-strong);
+      color: var(--primary-dark);
+      font-weight: 800;
+      font-size: 0.78rem;
+    }
+
+    body:not(.menu-open) .env-icon {
+      width: 34px;
+      height: 34px;
+      flex-basis: 34px;
+      border: 1px solid var(--line);
+      background: #f1f9fb;
+      font-size: 0.72rem;
+    }
+
+    body:not(.menu-open) .env-button.active .env-icon {
+      border-color: var(--primary);
+      box-shadow: inset 0 0 0 2px rgba(23, 107, 135, 0.16);
+    }
+
+    .env-copy {
+      display: grid;
+      min-width: 0;
+      gap: 2px;
+    }
+
     .env-name {
       font-weight: 700;
       line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .env-meta {
+      color: var(--muted);
+      font-size: 0.78rem;
+      white-space: nowrap;
     }
 
     .workspace {
       display: grid;
-      grid-template-rows: minmax(420px, 1fr);
+      align-content: start;
+      gap: 24px;
       padding: 28px;
       min-width: 0;
     }
 
+    .topbar,
+    .card,
     .viewer {
       border: 1px solid var(--line);
       border-radius: 8px;
@@ -139,159 +292,1341 @@
       box-shadow: var(--shadow);
     }
 
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 18px;
+      box-shadow: none;
+    }
+
+    .page-title {
+      display: grid;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .page-title h2 {
+      margin: 0;
+      font-size: 1.45rem;
+      line-height: 1.2;
+    }
+
+    .page-title p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .date-control {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .date-control label {
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .date-control input,
+    .action-button {
+      min-height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      color: var(--text);
+    }
+
+    .date-control input {
+      padding: 8px 10px;
+    }
+
+    .action-button {
+      padding: 8px 13px;
+      font-weight: 700;
+    }
+
+    .summary-view {
+      display: grid;
+      gap: 20px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.65fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .hero-card {
+      min-height: 230px;
+      padding: 22px;
+      color: var(--text);
+      background: var(--panel);
+    }
+
+    .card {
+      padding: 18px;
+      overflow: hidden;
+    }
+
+    .card-title-row,
+    .metric-row,
+    .status-line,
+    .calendar-head,
+    .table-name {
+      display: flex;
+      align-items: center;
+    }
+
+    .card-title-row {
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .card h3 {
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    .caption {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.88rem;
+      line-height: 1.4;
+    }
+
+    .score-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 22px;
+      align-items: end;
+    }
+
+    .score-number {
+      display: block;
+      margin-top: 20px;
+      font-size: clamp(3rem, 7vw, 5.8rem);
+      line-height: 0.95;
+      font-weight: 800;
+      letter-spacing: 0;
+    }
+
+    .score-label {
+      display: block;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .status-pill,
+    .mini-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border-radius: 99px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .status-pill {
+      padding: 8px 11px;
+    }
+
+    .mini-status {
+      padding: 5px 8px;
+      justify-content: center;
+      justify-self: center;
+      width: max-content;
+      max-width: 100%;
+      text-align: center;
+    }
+
+    .status-pill::before,
+    .mini-status::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 99px;
+      background: currentColor;
+    }
+
+    .status-ok {
+      color: var(--ok);
+      background: #e9f7ef;
+    }
+
+    .status-atencao {
+      color: var(--warning);
+      background: #fff7e6;
+    }
+
+    .status-critico,
+    .status-erro,
+    .status-offline {
+      color: var(--danger);
+      background: #fdecea;
+    }
+
+    .status-normal {
+      color: var(--primary);
+      background: #e9f6f9;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 22px;
+    }
+
+    .metric-item,
+    .calendar,
+    .environment-row {
+      border: 1px solid rgba(217, 224, 231, 0.88);
+      border-radius: 8px;
+      background: #fbfcfd;
+    }
+
+    .metric-item {
+      min-height: 106px;
+      padding: 15px;
+    }
+
+    .metric-label,
+    .kpi-label {
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .metric-value {
+      display: block;
+      margin: 10px 0 6px;
+      font-size: 1.85rem;
+      line-height: 1;
+      font-weight: 800;
+    }
+
+    .calendar {
+      padding: 14px;
+      box-shadow: none;
+    }
+
+    .calendar-head {
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .calendar-head strong {
+      text-transform: capitalize;
+    }
+
+    .calendar-nav {
+      display: inline-flex;
+      gap: 6px;
+    }
+
+    .calendar-nav button {
+      display: inline-grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      color: var(--primary-dark);
+      font-weight: 800;
+    }
+
+    .calendar-days {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .calendar-weekday,
+    .calendar-empty,
+    .calendar-day {
+      min-height: 34px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      font-size: 0.8rem;
+    }
+
+    .calendar-weekday {
+      color: var(--muted);
+      font-weight: 800;
+    }
+
+    .calendar-day {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--text);
+    }
+
+    .calendar-day.has-data {
+      border-color: rgba(23, 107, 135, 0.42);
+      background: #f1f9fb;
+      color: var(--primary-dark);
+      font-weight: 800;
+    }
+
+    .calendar-day.active {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .calendar-day:disabled {
+      cursor: default;
+      color: #aab4c1;
+      background: #f7f9fb;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .kpi-card {
+      min-height: 118px;
+      box-shadow: none;
+    }
+
+    .kpi-value {
+      display: block;
+      margin: 10px 0 7px;
+      font-size: 2rem;
+      line-height: 1;
+      font-weight: 800;
+    }
+
+    .environment-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .environment-header,
+    .environment-row {
+      display: grid;
+      grid-template-columns:
+        minmax(220px, 1.45fr)
+        minmax(104px, 0.8fr)
+        repeat(3, minmax(104px, 1fr))
+        minmax(92px, 0.7fr);
+      gap: 12px;
+      align-items: center;
+    }
+
+    .environment-header {
+      padding: 0 12px;
+      color: var(--muted);
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .environment-header span:not(:first-child) {
+      text-align: center;
+      justify-self: center;
+    }
+
+    .environment-row {
+      min-height: 74px;
+      padding: 12px;
+    }
+
+    .table-name {
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .table-name strong {
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .table-name span:not(.env-icon) {
+      display: block;
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .row-metric {
+      display: grid;
+      gap: 3px;
+      min-width: 0;
+      width: 100%;
+      justify-items: center;
+      text-align: center;
+    }
+
+    .row-metric span {
+      color: var(--muted);
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .row-metric strong {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 0.92rem;
+    }
+
+    .row-action {
+      min-height: 38px;
+      justify-self: stretch;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      color: var(--primary-dark);
+      font-weight: 800;
+    }
+
+    .empty-state {
+      padding: 18px;
+      border: 1px dashed var(--line);
+      border-radius: 8px;
+      color: var(--muted);
+      background: #fbfcfd;
+    }
+
     .viewer {
       position: relative;
       overflow: hidden;
-      min-height: 420px;
+      min-height: 620px;
+    }
+
+    .viewer[hidden],
+    .summary-view[hidden] {
+      display: none;
     }
 
     iframe {
       display: block;
       width: 100%;
       height: 100%;
-      min-height: calc(100vh - 148px);
+      min-height: calc(100vh - 96px);
       border: 0;
       background: #ffffff;
     }
 
-    @media (max-width: 980px) {
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: none;
+      background: rgba(23, 32, 42, 0.22);
+    }
+
+    body.menu-open .overlay {
+      display: block;
+    }
+
+    @media (max-width: 1180px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .kpi-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .environment-header,
+      .environment-row {
+        grid-template-columns:
+          minmax(210px, 1.35fr)
+          minmax(104px, 0.8fr)
+          repeat(2, minmax(104px, 1fr))
+          minmax(90px, 0.7fr);
+      }
+
+      .environment-header span:nth-child(5),
+      .environment-row .row-metric:nth-of-type(4) {
+        display: none;
+      }
+    }
+
+    @media (max-width: 760px) {
       .app {
         grid-template-columns: 1fr;
       }
 
       .sidebar {
-        border-right: 0;
-        border-bottom: 1px solid var(--line);
+        position: fixed;
+        left: 0;
+        width: 66px;
+        padding: 12px 10px;
+        border-bottom: 0;
       }
 
-      .nav-list {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        align-items: start;
-      }
-
-      .workspace {
-        padding-top: 20px;
-      }
-    }
-
-    @media (max-width: 640px) {
-      .sidebar,
-      .workspace {
+      body.menu-open .sidebar {
+        width: min(340px, calc(100vw - 24px));
         padding: 18px;
       }
 
-      .nav-list {
+      .workspace {
+        padding: 16px 14px 16px 78px;
+      }
+
+      body.menu-open .workspace {
+        padding-left: 78px;
+      }
+
+      .topbar,
+      .date-control {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .date-control,
+      .date-control input,
+      .action-button {
+        width: 100%;
+      }
+
+      .score-layout,
+      .metric-grid,
+      .kpi-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .environment-header,
+      .environment-row {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      .environment-header {
+        display: none;
+      }
+
+      .environment-row .row-metric:nth-of-type(4) {
+        display: grid;
+      }
+
+      .row-action {
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .workspace {
+        padding: 12px 10px 12px 74px;
+      }
+
+      .hero-card,
+      .card {
+        padding: 14px;
+      }
+
+      .score-layout,
+      .metric-grid,
+      .kpi-grid {
         grid-template-columns: 1fr;
       }
 
+      .page-title h2 {
+        font-size: 1.2rem;
+      }
+
+      .score-number {
+        font-size: 3.1rem;
+      }
+
+      iframe {
+        min-height: calc(100vh - 40px);
+      }
     }
   </style>
 </head>
 <body>
+  <div class="overlay" id="menu-overlay" aria-hidden="true"></div>
   <main class="app">
     <aside class="sidebar" aria-label="Ambientes disponíveis">
+      <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false"><span></span></button>
+
       <section class="brand">
         <h1>Painel de Ambientes</h1>
-        <p>Acesso rápido para abrir e conferir as páginas locais de cada ambiente.</p>
+        <p>Resumo consolidado do dia e acesso rápido para conferir cada página local.</p>
       </section>
 
       <nav class="nav-list" id="environment-list"></nav>
     </aside>
 
     <section class="workspace" aria-label="Visualização do ambiente">
-      <section class="viewer">
-        <iframe id="preview" title="Previa do ambiente selecionado"></iframe>
+      <header class="topbar">
+        <div class="page-title">
+          <h2 id="view-title">Resumo consolidado</h2>
+          <p id="view-subtitle">Dados compilados das páginas de ambientes para a data selecionada.</p>
+        </div>
+        <div class="date-control">
+          <button class="action-button" id="reload-button" type="button">Atualizar</button>
+        </div>
+      </header>
+
+      <section class="summary-view" id="summary-view">
+        <section class="hero-grid">
+          <article class="card hero-card">
+            <div class="score-layout">
+              <div>
+                <span class="score-label">Saúde geral dos ambientes</span>
+                <strong class="score-number" id="health-score">-</strong>
+                <p class="caption" id="health-caption">Carregando dados dos ambientes...</p>
+              </div>
+              <span id="health-status" class="status-pill status-normal">Carregando</span>
+            </div>
+
+            <div class="metric-grid">
+              <div class="metric-item">
+                <span class="metric-label">Ambientes OK</span>
+                <strong class="metric-value" id="metric-ok">-</strong>
+                <span class="caption">Sem alerta crítico</span>
+              </div>
+              <div class="metric-item">
+                <span class="metric-label">Atenção</span>
+                <strong class="metric-value" id="metric-warning">-</strong>
+                <span class="caption">Itens para conferir</span>
+              </div>
+              <div class="metric-item">
+                <span class="metric-label">Coletas</span>
+                <strong class="metric-value" id="metric-collections">-</strong>
+                <span class="caption">No dia selecionado</span>
+              </div>
+            </div>
+          </article>
+
+          <aside class="calendar" aria-label="Calendário de datas disponíveis">
+            <div class="calendar-head">
+              <strong id="calendar-title">-</strong>
+              <div class="calendar-nav">
+                <button id="month-prev" type="button" aria-label="Mês anterior">&lt;</button>
+                <button id="month-next" type="button" aria-label="Próximo mês">&gt;</button>
+              </div>
+            </div>
+            <div class="calendar-days" id="calendar-days"></div>
+          </aside>
+        </section>
+
+        <section class="kpi-grid" aria-label="Indicadores consolidados">
+          <article class="card kpi-card">
+            <span class="kpi-label">Alertas totais</span>
+            <strong id="kpi-alerts" class="kpi-value">-</strong>
+            <span class="caption">Soma dos painéis com indicador de alerta</span>
+          </article>
+          <article class="card kpi-card">
+            <span class="kpi-label">Score médio SLA</span>
+            <strong id="kpi-sla" class="kpi-value">-</strong>
+            <span class="caption">Ambientes de loja com leitura de link</span>
+          </article>
+          <article class="card kpi-card">
+            <span class="kpi-label">APs offline</span>
+            <strong id="kpi-aps" class="kpi-value">-</strong>
+            <span class="caption">Access points fora</span>
+          </article>
+          <article class="card kpi-card">
+            <span class="kpi-label">Impressoras offline</span>
+            <strong id="kpi-printers" class="kpi-value">-</strong>
+            <span class="caption">Filas e impressão</span>
+          </article>
+          <article class="card kpi-card">
+            <span class="kpi-label">Usuários TS</span>
+            <strong id="kpi-ts" class="kpi-value">-</strong>
+            <span class="caption">Sessões no ambiente Sistemas</span>
+          </article>
+        </section>
+
+        <section class="card">
+          <div class="card-title-row">
+            <div>
+              <h3>Ambientes monitorados</h3>
+              <p class="caption" id="summary-source">Aguardando dados...</p>
+            </div>
+            <span id="summary-date-pill" class="status-pill status-normal">-</span>
+          </div>
+          <div class="environment-list" id="summary-list"></div>
+        </section>
+      </section>
+
+      <section class="viewer" id="viewer" hidden>
+        <iframe id="preview" title="Prévia do ambiente selecionado"></iframe>
       </section>
     </section>
   </main>
 
   <script>
+    const appsScriptDrive = "https://script.google.com/macros/s/AKfycbxWqabiS9lp-opidN_p-ZsCHKkvXydwl_AupV_S8FiP0Dy1ES52FhwMh3HPE9NQ5b917g/exec";
+    const appsScriptServer = "https://script.google.com/macros/s/AKfycbwdXjp3n5xzEqkWJnmsVDE8AZHUXoqmbVNgyWbnLjB6HvchMx_whrBH3OH-vzAK0fitDQ/exec";
+
     const menuSections = [
       {
-        title: "Servidor",
+        title: "Geral",
         environments: [
-          {
-            name: "Servidor Lumini",
-            file: "srv-lumini.html"
-          },
-          {
-            name: "Sistemas",
-            file: "srv-sistemas.html"
-          }
+          { name: "Resumo consolidado", short: "RC", type: "summary", meta: "Todos os ambientes" }
         ]
       },
       {
-        title: "Fabrica",
+        title: "Servidor",
         environments: [
-          {
-            name: "Matriz",
-            file: "ljfabrica.html"
-          }
+          { name: "Servidor Lumini", short: "SL", file: "srv-lumini.html", type: "server-live", meta: "Recursos e serviços", urlStatus: appsScriptServer },
+          { name: "Sistemas", short: "SI", file: "srv-sistemas.html", type: "sistemas", meta: "ERP, TS e backups", urlStatus: appsScriptDrive, driveFolderId: "1607F0zDoW8KtTTpLDhQDzAuotACnZ9hR", jsonPrefix: "historico_sistemas" }
+        ]
+      },
+      {
+        title: "Fábrica",
+        environments: [
+          { name: "Matriz", short: "MZ", file: "ljfabrica.html", type: "loja", meta: "Link, Wi-Fi e impressão", urlStatus: appsScriptDrive, driveFolderId: "1ym6SJWSRH2b-Mmvrek4FEGa0PIPB00PD", jsonPrefix: "historico_loja_fabrica" }
         ]
       },
       {
         title: "Lojas",
         environments: [
-          {
-            name: "LUMINI | Shooping D&D",
-            file: "ljshooping.html"
-          },
-          {
-            name: "LUMINI | Rio de Janeiro",
-            file: "ljrio.html"
-          },
-          {
-            name: "LUMINI | Loja Gabriel",
-            file: "ljgabriel.html"
-          }
+          { name: "LUMINI | Shooping D&D", short: "DD", file: "ljshooping.html", type: "loja", meta: "Link, Wi-Fi e impressão", urlStatus: appsScriptDrive, driveFolderId: "1XdgIvsK-7zTvpR7malNXYxSoSyd7h2tW", jsonPrefix: "historico_loja_shooping_dd" },
+          { name: "LUMINI | Rio de Janeiro", short: "RJ", file: "ljrio.html", type: "loja", meta: "Link, Wi-Fi e impressão", urlStatus: appsScriptDrive, driveFolderId: "1v5TH05xHd2mQEzZhPH-n5MNiwNlcrkVe", jsonPrefix: "historico_loja_rio_de_janeiro" },
+          { name: "LUMINI | Loja Gabriel", short: "LG", file: "ljgabriel.html", type: "loja", meta: "Link, Wi-Fi e impressão", urlStatus: appsScriptDrive, driveFolderId: "1Zi30hAhn4RYskDgkzMdjuIKGJ0J5vS9U", jsonPrefix: "historico_loja_gabriel" }
         ]
       }
     ];
 
     const environments = menuSections.flatMap((section) => section.environments);
-
+    const dataSources = environments.filter((environment) => environment.type !== "summary");
+    const datedSources = dataSources.filter((environment) => environment.driveFolderId && environment.jsonPrefix);
     const list = document.querySelector("#environment-list");
     const preview = document.querySelector("#preview");
+    const viewer = document.querySelector("#viewer");
+    const summaryView = document.querySelector("#summary-view");
+    const calendarDays = document.querySelector("#calendar-days");
+    const calendarTitle = document.querySelector("#calendar-title");
+    const menuToggle = document.querySelector("#menu-toggle");
+    const dateFormatter = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" });
+    const monthFormatter = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric" });
+    let selectedDate = "";
+    let visibleMonth = new Date();
+    let availableDates = new Set();
+    let latestResults = [];
+    let jsonpCounter = 0;
+    let summaryRequestId = 0;
+    const responseCache = new Map();
+    const activeSummaryScripts = new Set();
+    const cacheTtlMs = 55 * 1000;
+
+    function text(id, value) {
+      document.getElementById(id).textContent = value ?? "-";
+    }
+
+    function numberText(value, digits = 0) {
+      const numeric = Number(value);
+      return Number.isFinite(numeric) ? numeric.toLocaleString("pt-BR", { maximumFractionDigits: digits }) : "-";
+    }
+
+    function percentText(value, digits = 0) {
+      const numeric = Number(value);
+      return Number.isFinite(numeric) ? `${numberText(numeric, digits)}%` : "-";
+    }
+
+    function todayISO() {
+      return dateToISO(new Date());
+    }
+
+    function dateToISO(date) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+
+    function isoToDate(iso) {
+      const [year, month, day] = String(iso).split("-").map(Number);
+      return new Date(year, month - 1, day);
+    }
+
+    function formatDate(iso) {
+      if (!iso) return "-";
+      return dateFormatter.format(isoToDate(iso));
+    }
+
+    function normalize(value) {
+      return String(value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    }
+
+    function statusLevel(value) {
+      const status = normalize(value);
+      if (!status || status === "-") return "normal";
+      if (["ok", "online", "excelente", "sucesso", "ativo", "healthy"].some((term) => status.includes(term))) return "ok";
+      if (["critico", "erro", "offline", "falha", "down", "ruim"].some((term) => status.includes(term))) return "critico";
+      if (["atencao", "medio", "media", "normal", "warning", "alerta"].some((term) => status.includes(term))) return "atencao";
+      return "normal";
+    }
+
+    function statusClass(level) {
+      if (level === "ok") return "status-ok";
+      if (level === "critico") return "status-critico";
+      if (level === "atencao") return "status-atencao";
+      return "status-normal";
+    }
+
+    function statusLabel(level) {
+      if (level === "ok") return "OK";
+      if (level === "critico") return "Crítico";
+      if (level === "atencao") return "Atenção";
+      return "Normal";
+    }
+
+    function dataFromFile(prefix, name) {
+      const match = String(name ?? "").match(new RegExp(`^${prefix}_(\\d{4}-\\d{2}-\\d{2})\\.json$`));
+      return match ? match[1] : null;
+    }
+
+    function buildUrl(environment, params = {}, cacheBust = true) {
+      const url = new URL(environment.urlStatus);
+      Object.entries(params).forEach(([key, value]) => {
+        if (value !== undefined && value !== null && value !== "") url.searchParams.set(key, value);
+      });
+      if (environment.driveFolderId) url.searchParams.set("folderId", environment.driveFolderId);
+      if (environment.jsonPrefix) url.searchParams.set("prefix", environment.jsonPrefix);
+      if (cacheBust) url.searchParams.set("_", Date.now());
+      return url.toString();
+    }
+
+    function cacheKeyFor(environment, params) {
+      return JSON.stringify({
+        urlStatus: environment.urlStatus,
+        folderId: environment.driveFolderId || "",
+        prefix: environment.jsonPrefix || "",
+        params
+      });
+    }
+
+    function jsonp(url, cacheKey = "", ttlMs = cacheTtlMs, tracker = null) {
+      if (cacheKey) {
+        const cached = responseCache.get(cacheKey);
+        if (cached && Date.now() - cached.timestamp < ttlMs) return Promise.resolve(cached.payload);
+      }
+
+      return new Promise((resolve, reject) => {
+        const callback = `painelCallback${Date.now()}${jsonpCounter++}`;
+        const script = document.createElement("script");
+        const tracked = tracker ? { script, callback } : null;
+        const timer = setTimeout(() => cleanup(reject, new Error("Tempo limite excedido")), 12000);
+
+        function cleanup(done, payload) {
+          clearTimeout(timer);
+          script.remove();
+          delete window[callback];
+          if (tracker && tracked) tracker.delete(tracked);
+          if (done === resolve && cacheKey) responseCache.set(cacheKey, { timestamp: Date.now(), payload });
+          done(payload);
+        }
+
+        window[callback] = (payload) => cleanup(resolve, payload);
+        if (tracker && tracked) tracker.add(tracked);
+        script.src = url.replace("callback=", "callback_old=");
+        const parsed = new URL(script.src);
+        parsed.searchParams.set("callback", callback);
+        script.src = parsed.toString();
+        script.onerror = () => cleanup(reject, new Error("Falha ao carregar dados"));
+        document.head.appendChild(script);
+      });
+    }
+
+    function cancelSummaryRequests() {
+      summaryRequestId += 1;
+      activeSummaryScripts.forEach(({ script, callback }) => {
+        script.remove();
+        delete window[callback];
+      });
+      activeSummaryScripts.clear();
+    }
+
+    function recordsFromPayload(payload) {
+      if (Array.isArray(payload?.historico)) return payload.historico;
+      if (Array.isArray(payload?.["histórico"])) return payload["histórico"];
+      if (Array.isArray(payload?.logs)) return payload.logs;
+      if (Array.isArray(payload?.coletas)) return payload.coletas;
+      if (Array.isArray(payload)) return payload;
+      return payload ? [payload] : [];
+    }
+
+    function extractServerRecords(payload) {
+      const records = [];
+      const historyKeys = new Set(["historico", "histórico", "logs", "coletas", "horarios", "horários"]);
+
+      function visit(item) {
+        if (!item) return;
+        if (Array.isArray(item)) {
+          item.forEach(visit);
+          return;
+        }
+        if (typeof item !== "object") return;
+
+        const hasDate = item.data_hora || item.dataHora || item.timestamp || item.ultima_verificacao || item.data;
+        const hasMetric = item.cpu !== undefined || item.memoria !== undefined || item.disco !== undefined || item.status !== undefined || item.servidor !== undefined;
+        if (hasDate && hasMetric) records.push(item);
+
+        Object.entries(item).forEach(([key, value]) => {
+          if (historyKeys.has(key) || Array.isArray(value)) visit(value);
+        });
+      }
+
+      visit(payload);
+      return records.length ? records : recordsFromPayload(payload);
+    }
+
+    function parseDateTime(value) {
+      const textValue = String(value ?? "");
+      const br = textValue.match(/^(\d{2})\/(\d{2})\/(\d{4})(?:[ T](\d{2}):(\d{2})(?::(\d{2}))?)?/);
+      if (br) return new Date(Number(br[3]), Number(br[2]) - 1, Number(br[1]), Number(br[4] || 0), Number(br[5] || 0), Number(br[6] || 0));
+      const iso = textValue.match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2})(?::(\d{2}))?)?/);
+      if (iso) return new Date(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3]), Number(iso[4] || 0), Number(iso[5] || 0), Number(iso[6] || 0));
+      const timestamp = Number(value);
+      if (Number.isFinite(timestamp) && timestamp > 1000000000) return new Date(timestamp);
+      const parsed = new Date(value);
+      return Number.isNaN(parsed.getTime()) ? null : parsed;
+    }
+
+    function timestampOf(record) {
+      const date = parseDateTime(record?.data_hora ?? record?.dataHora ?? record?.timestamp ?? record?.ultima_verificacao ?? record?.data);
+      return date ? date.getTime() : 0;
+    }
+
+    function filterByDate(records, iso) {
+      return records.filter((record) => dateToISO(new Date(timestampOf(record))) === iso);
+    }
+
+    function latestRecord(records) {
+      return [...records].sort((a, b) => timestampOf(a) - timestampOf(b)).at(-1) ?? null;
+    }
+
+    function summarizeStore(environment, payload) {
+      const records = recordsFromPayload(payload);
+      const latest = latestRecord(records);
+      if (!latest) return summaryError(environment, "Sem coletas");
+
+      const indicators = latest.indicadores || {};
+      const link = latest.link || {};
+      const sla = link.sla || {};
+      const wifi = latest.wifi || {};
+      const printers = latest.impressoras || {};
+      const alerts = Number(indicators.total_alertas ?? 0);
+      const score = Number(sla.score ?? indicators.sla_score);
+      const criticalItems = alerts + Number(wifi.offline_aps ?? 0) + Number(printers.offline ?? 0);
+      const rawStatus = latest.status_geral || link.classificacao || link.status || (criticalItems > 0 ? "Atenção" : "OK");
+      const level = criticalItems > 0 && statusLevel(rawStatus) === "ok" ? "atencao" : statusLevel(rawStatus);
+
+      return {
+        environment,
+        ok: true,
+        level,
+        status: rawStatus,
+        collections: records.length,
+        alerts,
+        slaScore: Number.isFinite(score) ? score : null,
+        apsOffline: Number(wifi.offline_aps ?? 0),
+        apsTotal: Number(wifi.total_aps ?? 0),
+        printersOffline: Number(printers.offline ?? 0),
+        printersTotal: Number(printers.total ?? 0),
+        tsUsers: null,
+        primary: percentText(score),
+        metric1: `${numberText(link.download_mbps, 1)} Mbps`,
+        metric2: `${numberText(wifi.online_aps)}/${numberText(wifi.total_aps)}`,
+        metric3: numberText(indicators.clientes_wifi ?? wifi.clientes_total),
+        metric4: `${numberText(printers.offline)} offline`,
+        updatedAt: latest.data_hora || latest.data || "-"
+      };
+    }
+
+    function summarizeSistemas(environment, payload) {
+      const records = recordsFromPayload(payload);
+      const latest = latestRecord(records);
+      if (!latest) return summaryError(environment, "Sem coletas");
+
+      const indicators = latest.indicadores || {};
+      const erp = latest.erp || latest.slaves_erp || {};
+      const erpTotal = Number(indicators.erp_total ?? erp.total ?? 0);
+      const erpActive = Number(indicators.erp_ativos ?? erp.ativos ?? erp.online ?? 0);
+      const alerts = Number(indicators.total_alertas ?? 0);
+      const cloudAlerts = Number(indicators.backup_cloud_alertas ?? 0);
+      const ltoSuccess = Number(indicators.backup_lto_sucesso ?? 0);
+      const ltoTotal = Number(indicators.backup_lto_total ?? 0);
+      const tsUsers = Number(latest.usuarios_ts?.total ?? latest.usuarios_ts ?? 0);
+      const rawStatus = latest.status_geral || (alerts || cloudAlerts ? "Atenção" : "OK");
+      const level = statusLevel(rawStatus);
+
+      return {
+        environment,
+        ok: true,
+        level,
+        status: rawStatus,
+        collections: records.length,
+        alerts,
+        slaScore: null,
+        apsOffline: 0,
+        apsTotal: 0,
+        printersOffline: 0,
+        printersTotal: 0,
+        tsUsers: Number.isFinite(tsUsers) ? tsUsers : null,
+        primary: `${numberText(erpActive)}/${numberText(erpTotal)}`,
+        metric1: numberText(alerts),
+        metric2: numberText(tsUsers),
+        metric3: `${numberText(ltoSuccess)}/${numberText(ltoTotal)}`,
+        metric4: numberText(cloudAlerts),
+        updatedAt: latest.data_hora || latest.data || "-"
+      };
+    }
+
+    function summarizeServer(environment, payload) {
+      const allRecords = extractServerRecords(payload);
+      const dayRecords = selectedDate ? filterByDate(allRecords, selectedDate) : allRecords;
+      const records = dayRecords.length ? dayRecords : allRecords;
+      const latest = latestRecord(records);
+      if (!latest) return summaryError(environment, "Sem coletas");
+
+      const cpu = latest.cpu ?? latest.processador ?? latest.cpu_percentual;
+      const memory = latest.memoria ?? latest.memoria_percentual ?? latest.ram;
+      const disk = latest.disco ?? latest.disco_percentual;
+      const status = latest.status || latest.status_geral || latest.situacao || "Online";
+      const level = statusLevel(status);
+
+      return {
+        environment,
+        ok: true,
+        level,
+        status,
+        collections: records.length,
+        alerts: level === "critico" ? 1 : 0,
+        slaScore: null,
+        apsOffline: 0,
+        apsTotal: 0,
+        printersOffline: 0,
+        printersTotal: 0,
+        tsUsers: null,
+        primary: percentText(cpu),
+        metric1: percentText(memory),
+        metric2: percentText(disk),
+        metric3: records.length,
+        metric4: latest.servidor || "-",
+        updatedAt: latest.data_hora || latest.ultima_verificacao || latest.data || "-"
+      };
+    }
+
+    function summaryError(environment, message) {
+      return {
+        environment,
+        ok: false,
+        level: "critico",
+        status: message,
+        collections: 0,
+        alerts: 0,
+        slaScore: null,
+        apsOffline: 0,
+        apsTotal: 0,
+        printersOffline: 0,
+        printersTotal: 0,
+        tsUsers: null,
+        primary: "-",
+        metric1: "-",
+        metric2: "-",
+        metric3: "-",
+        metric4: "-",
+        updatedAt: "-"
+      };
+    }
+
+    async function loadAvailableDates() {
+      const responses = await Promise.allSettled(
+        datedSources.map(async (environment) => {
+          const params = { lista: "datas" };
+          const data = await jsonp(buildUrl(environment, {}), cacheKeyFor(environment, params), 10 * 60 * 1000, activeSummaryScripts);
+          return (data?.arquivos_processados || [])
+            .map((file) => dataFromFile(environment.jsonPrefix, file.nome || file.name || file))
+            .filter(Boolean);
+        })
+      );
+
+      availableDates = new Set(responses.flatMap((response) => response.status === "fulfilled" ? response.value : []));
+      const sorted = [...availableDates].sort();
+      const preferred = new URLSearchParams(location.search).get("data");
+      selectedDate = preferred || sorted.at(-1) || todayISO();
+      visibleMonth = isoToDate(selectedDate);
+      renderCalendar();
+    }
+
+    async function loadSummary() {
+      if (summaryView.hidden) return;
+      const requestId = ++summaryRequestId;
+      text("summary-source", "Atualizando dados dos ambientes...");
+      text("summary-date-pill", formatDate(selectedDate));
+      const results = await Promise.allSettled(dataSources.map(loadEnvironmentSummary));
+      if (summaryView.hidden || requestId !== summaryRequestId) return;
+      latestResults = results.map((result, index) => (
+        result.status === "fulfilled" ? result.value : summaryError(dataSources[index], "Falha na carga")
+      ));
+      renderSummary(latestResults);
+    }
+
+    async function loadEnvironmentSummary(environment) {
+      if (environment.type === "server-live") {
+        const params = {};
+        const payload = await jsonp(buildUrl(environment, params), cacheKeyFor(environment, params), cacheTtlMs, activeSummaryScripts);
+        return summarizeServer(environment, payload);
+      }
+
+      const file = `${environment.jsonPrefix}_${selectedDate}.json`;
+      const params = { arquivo: file };
+      const payload = await jsonp(buildUrl(environment, params), cacheKeyFor(environment, params), selectedDate === todayISO() ? cacheTtlMs : 30 * 60 * 1000, activeSummaryScripts);
+      return environment.type === "sistemas"
+        ? summarizeSistemas(environment, payload)
+        : summarizeStore(environment, payload);
+    }
+
+    function renderSummary(results) {
+      const total = results.length;
+      const okCount = results.filter((item) => item.level === "ok").length;
+      const warningCount = results.filter((item) => item.level === "atencao" || item.level === "normal").length;
+      const criticalCount = results.filter((item) => item.level === "critico").length;
+      const collections = results.reduce((sum, item) => sum + Number(item.collections || 0), 0);
+      const alerts = results.reduce((sum, item) => sum + Number(item.alerts || 0), 0);
+      const aps = results.reduce((sum, item) => sum + Number(item.apsOffline || 0), 0);
+      const printers = results.reduce((sum, item) => sum + Number(item.printersOffline || 0), 0);
+      const tsUsers = results.find((item) => Number.isFinite(item.tsUsers))?.tsUsers;
+      const slaValues = results.map((item) => item.slaScore).filter(Number.isFinite);
+      const avgSla = slaValues.length ? slaValues.reduce((sum, item) => sum + item, 0) / slaValues.length : null;
+      const health = total ? Math.round(((okCount + warningCount * 0.72) / total) * 100) : 0;
+      const healthLevel = criticalCount ? "critico" : warningCount ? "atencao" : "ok";
+
+      text("health-score", percentText(health));
+      text("health-caption", `${total} ambiente(s) avaliados em ${formatDate(selectedDate)}. ${criticalCount} crítico(s), ${warningCount} em atenção/normal e ${okCount} OK.`);
+      const healthStatus = document.getElementById("health-status");
+      healthStatus.className = `status-pill ${statusClass(healthLevel)}`;
+      healthStatus.textContent = statusLabel(healthLevel);
+      text("metric-ok", okCount);
+      text("metric-warning", warningCount);
+      text("metric-collections", collections);
+      text("kpi-alerts", alerts);
+      text("kpi-sla", avgSla === null ? "-" : percentText(avgSla, 1));
+      text("kpi-aps", aps);
+      text("kpi-printers", printers);
+      text("kpi-ts", Number.isFinite(tsUsers) ? tsUsers : "-");
+      text("summary-source", `Dados compilados de ${results.filter((item) => item.ok).length}/${total} ambiente(s).`);
+      renderEnvironmentRows(results);
+    }
+
+    function renderEnvironmentRows(results) {
+      const container = document.getElementById("summary-list");
+      container.replaceChildren();
+
+      if (!results.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        empty.textContent = "Nenhum ambiente retornou dados para a data selecionada.";
+        container.appendChild(empty);
+        return;
+      }
+
+      const header = document.createElement("div");
+      header.className = "environment-header";
+      header.innerHTML = `
+        <span>Ambiente</span>
+        <span>Status</span>
+        <span>Principal</span>
+        <span>Indicador</span>
+        <span>Recurso</span>
+        <span>Ação</span>
+      `;
+      container.appendChild(header);
+
+      results.forEach((item) => {
+        const row = document.createElement("article");
+        row.className = "environment-row";
+        row.innerHTML = `
+          <div class="table-name">
+            <span class="env-icon">${item.environment.short}</span>
+            <div>
+              <strong>${item.environment.name}</strong>
+              <span>${item.environment.meta}</span>
+            </div>
+          </div>
+        <span class="mini-status ${statusClass(item.level)}">${item.status || statusLabel(item.level)}</span>
+        ${rowMetric(labelFor(item.environment.type, 1), item.primary)}
+        ${rowMetric(labelFor(item.environment.type, 2), item.metric1)}
+        ${rowMetric(labelFor(item.environment.type, 3), item.metric2)}
+        <button class="row-action" type="button">Abrir</button>
+      `;
+        row.querySelector(".row-action").addEventListener("click", () => {
+          const index = environments.indexOf(item.environment);
+          selectEnvironment(index);
+        });
+        container.appendChild(row);
+      });
+    }
+
+    function labelFor(type, index) {
+      const labels = {
+        loja: ["SLA", "Download", "APs", "Clientes"],
+        sistemas: ["ERP", "Alertas", "Usuários TS", "Backup"],
+        "server-live": ["CPU", "Memória", "Disco", "Amostras"]
+      };
+      return labels[type]?.[index - 1] || "Indicador";
+    }
+
+    function rowMetric(label, value) {
+      return `<div class="row-metric"><span>${label}</span><strong>${value ?? "-"}</strong></div>`;
+    }
+
+    function renderCalendar() {
+      const year = visibleMonth.getFullYear();
+      const month = visibleMonth.getMonth();
+      const firstWeekday = new Date(year, month, 1).getDay();
+      const totalDays = new Date(year, month + 1, 0).getDate();
+      calendarTitle.textContent = monthFormatter.format(visibleMonth);
+      calendarDays.replaceChildren();
+
+      ["D", "S", "T", "Q", "Q", "S", "S"].forEach((label) => {
+        const day = document.createElement("span");
+        day.className = "calendar-weekday";
+        day.textContent = label;
+        calendarDays.appendChild(day);
+      });
+
+      for (let i = 0; i < firstWeekday; i += 1) {
+        const empty = document.createElement("span");
+        empty.className = "calendar-empty";
+        calendarDays.appendChild(empty);
+      }
+
+      for (let day = 1; day <= totalDays; day += 1) {
+        const iso = dateToISO(new Date(year, month, day));
+        const button = document.createElement("button");
+        const hasData = availableDates.has(iso);
+        button.type = "button";
+        button.className = `calendar-day${hasData ? " has-data" : ""}${iso === selectedDate ? " active" : ""}`;
+        button.textContent = day;
+        button.disabled = !hasData;
+        button.addEventListener("click", () => setSelectedDate(iso));
+        calendarDays.appendChild(button);
+      }
+    }
+
+    function setSelectedDate(iso) {
+      selectedDate = iso;
+      visibleMonth = isoToDate(iso);
+      renderCalendar();
+      if (!viewer.hidden) updatePreviewDate();
+      if (!summaryView.hidden) loadSummary();
+    }
+
+    function updatePreviewDate() {
+      const previewPath = preview.src ? new URL(preview.src, location.href).pathname : "";
+      const active = environments.find((environment) => environment.file && previewPath.endsWith(environment.file));
+      if (active) preview.src = `${active.file}?data=${selectedDate}`;
+    }
 
     function selectEnvironment(index) {
       const environment = environments[index];
-      preview.src = environment.file;
+      const isSummary = environment.type === "summary";
+      summaryView.hidden = !isSummary;
+      viewer.hidden = isSummary;
+      if (!isSummary) cancelSummaryRequests();
+      document.getElementById("view-title").textContent = environment.name;
+      document.getElementById("view-subtitle").textContent = isSummary
+        ? "Dados compilados das páginas de ambientes para a data selecionada."
+        : environment.meta;
+
+      if (!isSummary) preview.src = `${environment.file}?data=${selectedDate}`;
 
       document.querySelectorAll(".env-button").forEach((button, buttonIndex) => {
         button.classList.toggle("active", buttonIndex === index);
         button.setAttribute("aria-pressed", buttonIndex === index ? "true" : "false");
       });
+
+      document.body.classList.remove("menu-open");
+      menuToggle.setAttribute("aria-expanded", "false");
     }
 
-    let environmentIndex = 0;
+    function buildMenu() {
+      let environmentIndex = 0;
+      menuSections.forEach((section) => {
+        const sectionElement = document.createElement("section");
+        sectionElement.className = "menu-section";
 
-    menuSections.forEach((section) => {
-      const sectionElement = document.createElement("section");
-      sectionElement.className = "menu-section";
+        const heading = document.createElement("h2");
+        heading.className = "menu-title";
+        heading.textContent = section.title;
+        sectionElement.appendChild(heading);
 
-      const heading = document.createElement("h2");
-      heading.className = "menu-title";
-      heading.textContent = section.title;
-      sectionElement.appendChild(heading);
+        section.environments.forEach((environment) => {
+          const button = document.createElement("button");
+          const currentIndex = environmentIndex;
+          button.type = "button";
+          button.className = "env-button";
+          button.setAttribute("aria-pressed", "false");
+          button.innerHTML = `
+            <span class="env-icon">${environment.short}</span>
+            <span class="env-copy">
+              <span class="env-name">${environment.name}</span>
+              <span class="env-meta">${environment.meta}</span>
+            </span>
+          `;
+          button.addEventListener("click", () => selectEnvironment(currentIndex));
+          sectionElement.appendChild(button);
+          environmentIndex += 1;
+        });
 
-      section.environments.forEach((environment) => {
-        const button = document.createElement("button");
-        const currentIndex = environmentIndex;
-
-        button.type = "button";
-        button.className = "env-button";
-        button.setAttribute("aria-pressed", "false");
-        button.innerHTML = `<span class="env-name">${environment.name}</span>`;
-        button.addEventListener("click", () => selectEnvironment(currentIndex));
-        sectionElement.appendChild(button);
-
-        environmentIndex += 1;
+        list.appendChild(sectionElement);
       });
+    }
 
-      list.appendChild(sectionElement);
+    menuToggle.addEventListener("click", () => {
+      const opened = document.body.classList.toggle("menu-open");
+      menuToggle.setAttribute("aria-expanded", opened ? "true" : "false");
+      menuToggle.setAttribute("aria-label", opened ? "Fechar menu" : "Abrir menu");
     });
 
+    document.getElementById("menu-overlay").addEventListener("click", () => {
+      document.body.classList.remove("menu-open");
+      menuToggle.setAttribute("aria-expanded", "false");
+    });
+
+    document.getElementById("month-prev").addEventListener("click", () => {
+      visibleMonth = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth() - 1, 1);
+      renderCalendar();
+    });
+
+    document.getElementById("month-next").addEventListener("click", () => {
+      visibleMonth = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth() + 1, 1);
+      renderCalendar();
+    });
+
+    document.getElementById("reload-button").addEventListener("click", loadSummary);
+
+    buildMenu();
     selectEnvironment(0);
+    loadAvailableDates().then(loadSummary).catch(() => {
+      selectedDate = todayISO();
+      visibleMonth = isoToDate(selectedDate);
+      renderCalendar();
+      loadSummary();
+    });
   </script>
 </body>
 </html>
